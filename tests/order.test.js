@@ -5,7 +5,7 @@ import { esc, glue, money, positions } from '../js/format.js';
 import { itemsFor, summarize, validate } from '../js/order.js';
 import { compareParts, drawPart, parsePart } from '../js/parts.js';
 import { etaColumn, renderOrder } from '../js/render.js';
-import { PAYMENTS, STAGES, STATES } from '../js/states.js';
+import { neighbours, PAYMENTS, sectionTarget, STAGES, STATES } from '../js/states.js';
 
 const order = JSON.parse(readFileSync(new URL('../data/order.json', import.meta.url)));
 const plain = (text) => text.replace(/\s/g, ' ');
@@ -107,4 +107,23 @@ test('сверка размеров: Ду110 и DN110, 3 м и 3000 мм это 
 test('сверка размеров показывает то, что поставщик не подтвердил', () => {
   assert.deepEqual(compareParts('Отвод DN110 45°', 'Отвод DN110, 87°'), { same: ['DN110'], unconfirmed: ['45°'] });
   assert.deepEqual(compareParts('Труба DN110 SN4', 'Труба DN110').unconfirmed, ['SN4']);
+});
+
+test('«Далее» есть, только пока ход за компанией, «Назад» везде, кроме первого экрана', () => {
+  const pairs = Object.entries(STATES).map(([key, state]) => [key, neighbours(state).prev, neighbours(state).next]);
+  assert.deepEqual(pairs, [
+    ['received', null, 'matching'],
+    ['matching', 'received', 'approval'],
+    ['approval', 'matching', null],
+    ['payment', 'approval', null],
+    ['assembling', 'payment', 'shipped'],
+    ['shipped', 'assembling', null],
+  ]);
+});
+
+test('секции трубы открывают свои этапы, с «Ждём оплату» можно перейти к сборке', () => {
+  const targets = (key) => STAGES.map((_, i) => sectionTarget(i, STATES[key]));
+  assert.deepEqual(targets('received'), [null, 'matching', 'approval', 'payment', 'shipped']);
+  assert.deepEqual(targets('payment'), ['received', 'matching', 'approval', 'assembling', 'shipped']);
+  assert.deepEqual(targets('assembling'), ['received', 'matching', 'approval', null, 'shipped']);
 });

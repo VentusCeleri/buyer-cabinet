@@ -64,9 +64,11 @@ document.addEventListener('click', (event) => {
   if (!target) return;
   if ('retry' in target.dataset) { load(); return; }
   const fromPage = app.contains(target);
-  go(target.dataset.state);
-  // Кнопка действия исчезает после клика, поэтому фокус переводим на новый статус.
-  if (fromPage) document.querySelector('#status-title')?.focus();
+  const { nav, state } = target.dataset;
+  go(state);
+  // Страница рисуется заново, нажатая кнопка исчезает. При листании возвращаем фокус
+  // на такую же кнопку, а если её больше нет, то на новый статус.
+  if (fromPage) (document.querySelector(`[data-nav="${nav}"]`) ?? document.querySelector('#status-title'))?.focus();
 });
 window.addEventListener('popstate', show);
 

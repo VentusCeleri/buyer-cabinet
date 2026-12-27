@@ -39,12 +39,25 @@ a, button { touch-action: manipulation; }
 .demo button:hover { background: #2b4146; }
 .demo button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; }
 
-.head { padding: 32px 0 24px; color: var(--muted); }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 24px; padding: 32px 0 24px; color: var(--muted); }
 .head h1 { font-size: 34px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+
+/* Листает прототип: чёрные, как полоса сверху, чтобы не путать с кнопками кабинета. */
+.pager { display: grid; grid-template-columns: 92px 92px; gap: 6px; font-size: 14px; }
+.pager button { min-height: 40px; padding: 0; border: 0; border-radius: 6px; background: var(--ink); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.pager button:hover { background: #2b4146; }
+.pager button:active { transform: translateY(1px); }
 
 /* Этапы: трубопровод из пяти секций. Секция заполняется, когда этап пройден. */
 .stages { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); margin-bottom: 28px; }
-.stage { --edge: #a9b9b9; --fill: var(--ground); display: grid; align-content: start; }
+.stage { --edge: #a9b9b9; --fill: var(--ground); display: grid; }
+.stage__in { display: grid; align-content: start; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+button.stage__in { cursor: pointer; }
+button.stage__in:hover .stage__name { text-decoration: underline; text-underline-offset: 3px; }
+/* Рамка фокуса вокруг названия: вокруг всей секции она задевала бы текст соседней. */
+button.stage__in:focus-visible { outline: none; }
+button.stage__in:focus-visible .stage__name { justify-self: start; outline: 2px solid var(--ink); outline-offset: 1px; border-radius: 2px; }
+.stage--later:hover { --edge: var(--accent); --fill: var(--accent-soft); }
 .stage--done { --edge: var(--accent); --fill: var(--accent); }
 .stage--work { --edge: var(--accent); --fill: #a5cfcd; }
 .stage--action { --edge: #b97a10; --fill: #f7c765; }
@@ -149,7 +162,9 @@ td { overflow-wrap: anywhere; }
   .parts { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 4px; }
 
   .stages { grid-template-columns: 1fr; }
-  .stage { grid-template-columns: 26px 1fr auto; gap: 0 14px; align-items: center; align-content: stretch; min-height: 44px; }
+  .pager { width: 100%; grid-template-columns: 1fr 1fr; }
+  .pager button { min-height: 44px; }
+  .stage__in { grid-template-columns: 26px 1fr auto; gap: 0 14px; align-items: center; align-content: stretch; min-height: 44px; }
   .stage__pipe { height: auto; align-self: stretch; margin: 0; }
   .stage__pipe::before { inset: 0 5px -2px 5px; }
   .stage__pipe::after { inset: 0 0 auto 0; width: auto; height: 11px; }

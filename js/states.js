@@ -70,6 +70,26 @@ export const STATES = {
 
 export const DEFAULT_STATE = 'matching';
 
+const KEYS = Object.keys(STATES);
+const nextTo = (state) => KEYS[KEYS.findIndex((key) => STATES[key] === state) + 1] ?? null;
+
+// «Далее» есть, только пока ход за компанией. Если ждём покупателя, вперёд ведёт
+// его действие (согласовать, оплатить), и пролистать этот шаг нельзя.
+export function neighbours(state) {
+  return {
+    prev: KEYS[KEYS.findIndex((key) => STATES[key] === state) - 1] ?? null,
+    next: state.mode === 'work' ? nextTo(state) : null,
+  };
+}
+
+// Секция трубы открывает первый экран этапа. У сборки экранов два (ждём оплату, собираем),
+// поэтому открытая секция ведёт на следующий экран того же этапа, если он есть.
+export function sectionTarget(stage, state) {
+  if (stage !== state.stage) return KEYS.find((key) => STATES[key].stage === stage);
+  const next = nextTo(state);
+  return next && STATES[next].stage === stage ? next : null;
+}
+
 export const PAYMENTS = {
   none: { label: 'Счёта пока нет', tone: 'idle', note: 'Подготовим его, когда подберём товары.' },
   preliminary: { label: 'Пока не нужна', tone: 'idle', note: 'Счёт предварительный. Дождитесь согласования.' },

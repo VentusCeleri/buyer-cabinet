@@ -1,6 +1,6 @@
 import { esc, glue, money, positions, range } from './format.js';
 import { compareParts, drawPart } from './parts.js';
-import { PAYMENTS, STAGES } from './states.js';
+import { neighbours, PAYMENTS, sectionTarget, STAGES, STATES } from './states.js';
 
 const DOWNLOAD = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m-4-3.5l4 4 4-4M4 16.5h12"/></svg>';
 
@@ -31,11 +31,23 @@ function stages(state) {
     const kind = done ? 'done' : current ? state.mode : 'later';
     const note = { done: 'Готово', work: 'Сейчас', action: 'Ждём вас', later: 'Впереди' }[kind];
     const label = current && state.stageNote ? state.stageNote : note;
-    return `<li class="stage stage--${kind}"${current ? ' aria-current="step"' : ''}>
-      <span class="stage__pipe" aria-hidden="true"></span>
-      <span class="stage__name">${name}</span><span class="stage__note">${label}</span>
-    </li>`;
+    const content = `<span class="stage__pipe" aria-hidden="true"></span>
+      <span class="stage__name">${name}</span><span class="stage__note">${label}</span>`;
+    const target = sectionTarget(index, state);
+    return `<li class="stage stage--${kind}"${index === state.stage ? ' aria-current="step"' : ''}>${target
+      ? `<button class="stage__in" type="button" data-state="${target}">${content}</button>`
+      : `<div class="stage__in">${content}</div>`}</li>`;
   }).join('');
+}
+
+// Листает прототип, поэтому кнопки чёрные, как полоса сверху. Если кнопки нет, её место
+// остаётся пустым: иначе «Назад» встала бы под курсор, которым только что жали «Далее».
+function pager(state) {
+  const { prev, next } = neighbours(state);
+  const button = (nav, key, text) => (key
+    ? `<button type="button" data-nav="${nav}" data-state="${key}" aria-label="${text}: ${STATES[key].tab}">${text}</button>`
+    : '<span></span>');
+  return `<div class="pager" role="group" aria-label="Листать прототип">${button('prev', prev, 'Назад')}${button('next', next, 'Далее')}</div>`;
 }
 
 // Все позиции заявки одним взглядом: сплошной контур у найденных, пунктир у остальных.
@@ -155,7 +167,7 @@ function payerPanel({ payer }) {
 }
 
 export function renderOrder(order, state, items, summary) {
-  return `<header class="head"><h1>Заявка №&nbsp;${esc(order.number)}</h1><p>${esc(order.payer.name)}, ${positions(summary.total)}</p></header>
+  return `<header class="head"><div><h1>Заявка №&nbsp;${esc(order.number)}</h1><p>${esc(order.payer.name)}, ${positions(summary.total)}</p></div>${pager(state)}</header>
   <ol class="stages" aria-label="Этапы обработки заявки">${stages(state)}</ol>
   <div class="top">${statusPanel(order, state, items, summary)}${moneyPanel(order, state, summary)}</div>
   ${itemsPanel(items, state, summary)}
