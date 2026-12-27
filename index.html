@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заявка № 853933: кабинет покупателя</title>
+  <meta name="description" content="Прототип кабинета покупателя: ход заявки, подобранные товары, итог и счёт.">
+  <meta name="theme-color" content="#14262a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%230b5c63' stroke-width='7'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- media="print" + onload: медленный сервер шрифтов не задерживает показ страницы -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#app">Перейти к заявке</a>
+  <section class="demo" aria-label="Управление прототипом">
+    <div class="wrap demo__in">
+      <p class="demo__label" id="demo-label">Прототип: показать заявку на этапе</p>
+      <div class="demo__buttons" id="demo" role="group" aria-labelledby="demo-label"></div>
+    </div>
+  </section>
+  <main class="wrap" id="app"><p class="loading">Загружаем заявку…</p></main>
+  <p class="sr-only" id="announce" role="status"></p>
+  <noscript><p class="wrap">Для просмотра заявки включите JavaScript.</p></noscript>
+</body>
+</html>
